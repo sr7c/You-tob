@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>יו-טוב | מנוע חיפוש וידאו מסונן</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+
+    <!-- פונט מודרני לעברית -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- אייקונים מודרניים של גוגל - Material Symbols Rounded -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet" />
+
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-P4CSM96PSL"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-P4CSM96PSL');
+    </script>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        // תיקון אוניברסלי לקריסות סקריפטים של חברות סינון
+        if (typeof window.writeEmbed === 'undefined') {
+            window.writeEmbed = function() { console.warn('Bypassed NetSpark/Etrog internal bug.'); };
+        }
+    </script>
+
+    <style>
+        /* ================= משתני עיצוב מודרניים ================= */
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-glass: rgba(255, 255, 255, 0.85);
+            --bg-glass-hover: rgba(255, 255, 255, 0.95);
+            
+            --primary: #4f46e5;       /* אינדיגו עמוק */
+            --primary-hover: #4338ca;
+            --secondary: #0ea5e9;     /* תכלת חי */
+            --accent: #8b5cf6;        /* סגול משלים */
+            
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: rgba(203, 213, 225, 0.6);
+            --border-light: rgba(255, 255, 255, 0.6);
+            
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 12px 24px -4px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.12);
+            --shadow-glow: 0 0 20px rgba(79, 70, 229, 0.2);
+            
+            --bg-dots: #cbd5e1;
+            
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            
+            --radius-sm: 12px;
+            --radius-md: 20px;
+            --radius-lg: 28px;
+            --radius-full: 9999px;
+            
+            --transition-smooth: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        body.dark-mode {
+            --bg-body: #0b1121;
+            --bg-card: #151e32;
+            --bg-glass: rgba(21, 30, 50, 0.75);
+            --bg-glass-hover: rgba(30, 41, 59, 0.95);
+            
+            --primary: #6366f1;
+            --primary-hover: #818cf8;
+            --secondary: #38bdf8;
+            --accent: #a78bfa;
+            
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(51, 65, 85, 0.6);
+            --border-light: rgba(255, 255, 255, 0.05);
+            
+            --bg-dots: #1e293b;
+            
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 12px 24px -4px rgba(0, 0, 0, 0.5);
+            --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.7);
+            --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+
+        /* הגדרות לאייקונים של גוגל */
+        .material-symbols-rounded {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+            font-size: 1.2em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        /* ================= איפוס ועיצוב כללי ================= */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Heebo', system-ui, -apple-system, sans-serif; }
+        html { overflow-x: hidden; scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-body);
+            background-image: radial-gradient(var(--bg-dots) 1px, transparent 1px);
+            background-size: 32px 32px;
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.4s ease, color 0.4s ease;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-body); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: var(--radius-full); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        /* ================= תפריט צד (Sidebar) ================= */
+        @media (min-width: 1025px) {
+            body { padding: 30px 300px 30px 30px !important; transition: padding 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+            body.sidebar-minimized { padding: 30px 110px 30px 30px !important; }
+        }
+
+        .dashboard-sidebar {
+            position: fixed; top: 20px; right: 20px; width: 260px; height: calc(100vh - 40px);
+            background: var(--bg-glass); border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            padding: 35px 20px; display: flex; flex-direction: column; z-index: 100;
+            box-shadow: var(--shadow-md); overflow-x: hidden; transition: var(--transition-smooth);
+        }
+
+        .sidebar-toggle-btn {
+            position: absolute; top: 20px; left: -16px; background: var(--bg-card);
+            border: 1px solid var(--border-color); border-radius: 50%; width: 32px; height: 32px;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            box-shadow: var(--shadow-sm); z-index: 101; color: var(--text-muted); transition: var(--transition-smooth);
+            font-size: 16px;
+        }
+        .sidebar-toggle-btn:hover { background: var(--primary); color: white; border-color: var(--primary); transform: scale(1.1); }
+
+        .logo-area { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; transition: transform 0.3s; margin-bottom: 50px; }
+        .logo-area:hover { transform: scale(1.03); }
+        .logo-area h1 { font-size: 2.4em; font-weight: 900; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -1px; line-height: 1.1; }
+
+        .sidebar-nav { display: flex; flex-direction: column; gap: 10px; }
+        .sidebar-nav button {
+            background: transparent; border: 1px solid transparent; color: var(--text-muted);
+            padding: 14px 20px; border-radius: var(--radius-md); font-weight: 600; font-size: 16px;
+            display: flex; align-items: center; gap: 14px; cursor: pointer; transition: var(--transition-smooth);
+            outline: none; text-align: right; justify-content: flex-start; white-space: nowrap;
+        }
+        .sidebar-nav button:hover { background: var(--bg-card); color: var(--primary); box-shadow: var(--shadow-sm); border-color: var(--border-color); transform: translateX(-4px); }
+        .sidebar-nav button.active-nav { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; box-shadow: var(--shadow-glow); border-color: transparent; font-weight: 700; transform: translateX(-4px); }
+
+        /* מצב ממוזער */
+        .dashboard-sidebar.minimized { width: 80px; padding: 35px 10px; }
+        .dashboard-sidebar.minimized .logo-area h1 { font-size: 1.2em; }
+        .dashboard-sidebar.minimized .logo-area p { display: none; }
+        .dashboard-sidebar.minimized .sidebar-nav button .nav-text { display: none; }
+        .dashboard-sidebar.minimized .sidebar-nav button { padding: 14px 0; justify-content: center; }
+        .dashboard-sidebar.minimized .sidebar-toggle-btn { transform: rotate(180deg); left: 24px; top: auto; bottom: 30px; }
+
+        /* ================= פאנל עליון (Top Bar) ================= */
+        .top-bar-fixed {
+            position: fixed; top: 20px; left: 30px; z-index: 100;
+            display: flex; gap: 12px; align-items: center;
+            background: var(--bg-glass); border: 1px solid var(--border-color);
+            padding: 8px 12px; border-radius: var(--radius-full); backdrop-filter: blur(20px);
+            box-shadow: var(--shadow-md); transition: var(--transition-smooth);
+        }
+
+        button { cursor: pointer; border: none; outline: none; font-family: 'Heebo', sans-serif; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+        
+        .btn-base { padding: 12px 26px; border-radius: var(--radius-full); font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; box-shadow: var(--shadow-sm); transition: var(--transition-smooth); }
+        .btn-base:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .btn-base:active:not(:disabled) { transform: translateY(0); }
+        
+        .btn-google { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); }
+        .btn-google img { width: 22px; height: 22px; }
+        
+        .user-profile { display: flex; align-items: center; gap: 10px; background: var(--bg-card); padding: 5px 16px 5px 5px; border-radius: var(--radius-full); border: 1px solid var(--border-color); font-weight: 600; font-size: 14px; box-shadow: var(--shadow-sm); }
+        .user-profile img { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--primary); }
+
+        .btn-icon { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 50%; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--text-muted); box-shadow: var(--shadow-sm); transition: var(--transition-smooth); }
+        .btn-icon:hover { background: var(--bg-body); color: var(--primary); border-color: var(--primary); transform: rotate(15deg) scale(1.05); }
+
+        /* ================= אזור חיפוש (Hero) ================= */
+        .hero-section { text-align: center; margin-top: 3vh; margin-bottom: 40px; animation: slideDown 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; opacity: 0; transform: translateY(-20px); }
+        @keyframes slideDown { to { opacity: 1; transform: translateY(0); } }
+        
+        .hero-section h2 { font-size: 3.2em; font-weight: 900; line-height: 1.2; margin-bottom: 10px; background: linear-gradient(to left, var(--text-main), var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-section p { color: var(--text-muted); font-size: 1.2em; font-weight: 500; }
+
+        .search-container {
+            max-width: 800px; margin: 0 auto 50px auto; display: flex; flex-direction: column; gap: 20px;
+            background: var(--bg-glass); backdrop-filter: blur(24px); padding: 35px;
+            border-radius: var(--radius-lg); border: 1px solid var(--border-color); box-shadow: var(--shadow-lg);
+            width: 100%; transition: var(--transition-smooth); position: relative; z-index: 10;
+        }
+        .search-container:focus-within { box-shadow: var(--shadow-glow), var(--shadow-lg); border-color: var(--primary); transform: translateY(-2px); }
+
+        .search-type-toggle { display: flex; background: var(--bg-body); border-radius: var(--radius-full); padding: 6px; border: 1px solid var(--border-color); width: fit-content; margin: 0 auto; }
+        .search-type-toggle input[type="radio"] { display: none; }
+        .search-type-toggle label { padding: 10px 24px; cursor: pointer; border-radius: var(--radius-full); font-weight: 700; font-size: 15px; color: var(--text-muted); transition: var(--transition-smooth); display: flex; align-items: center; gap: 8px; }
+        .search-type-toggle input[type="radio"]:checked + label { background: var(--bg-card); color: var(--primary); box-shadow: var(--shadow-sm); }
+
+        .search-controls { display: flex; gap: 15px; align-items: stretch; flex-wrap: wrap; }
+        .search-input-wrapper { display: flex; flex: 1; position: relative; min-width: 250px; }
+        .search-input-wrapper input {
+            width: 100%; padding: 20px 28px; border-radius: var(--radius-full); border: 2px solid transparent;
+            font-size: 18px; font-weight: 500; background: var(--bg-card); color: var(--text-main); outline: none;
+            transition: var(--transition-smooth); border: 1px solid var(--border-color); box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .search-input-wrapper input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15); }
+        .search-input-wrapper input::placeholder { color: var(--text-muted); opacity: 0.7; }
+
+        .btn-search {
+            background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white;
+            padding: 0 45px; border-radius: var(--radius-full); font-size: 18px; font-weight: 800;
+            display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: var(--shadow-md); flex-shrink: 0; min-width: 140px; transition: var(--transition-smooth); border: none;
+        }
+        .btn-search:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-glow), var(--shadow-md); filter: brightness(1.1); }
+        
+        .btn-random {
+            background: linear-gradient(135deg, var(--accent), #d946ef); color: white;
+            width: 65px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center;
+            box-shadow: var(--shadow-md); transition: var(--transition-smooth); border: none; padding: 0 20px;
+        }
+        .btn-random:hover { transform: translateY(-2px) rotate(15deg); box-shadow: 0 0 20px rgba(217, 70, 239, 0.3); }
+
+        /* ================= מאגר פתוחים (Marquee) ================= */
+        .db-showcase-wrapper {
+            max-width: 1400px; margin: 0 auto 50px auto; width: 100%;
+            background: var(--bg-glass); backdrop-filter: blur(16px);
+            border-radius: var(--radius-lg); border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-md); overflow: hidden; display: none; padding: 25px 30px;
+            animation: fadeIn 0.5s ease forwards;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .db-showcase-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px; }
+        .db-showcase-title { font-size: 1.4em; font-weight: 800; display: flex; align-items: center; gap: 10px; color: var(--text-main); }
+        .db-showcase-title span.badge { background: rgba(79, 70, 229, 0.1); color: var(--primary); padding: 4px 12px; border-radius: var(--radius-full); font-size: 0.7em; }
+        
+        .db-search-input {
+            padding: 12px 24px; border-radius: var(--radius-full); border: 1px solid var(--border-color);
+            background: var(--bg-body); color: var(--text-main); font-size: 14px; font-weight: 500; outline: none;
+            width: 100%; max-width: 300px; transition: var(--transition-smooth);
+        }
+        .db-search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); background: var(--bg-card); }
+
+        .db-marquee-container {
+            display: flex; flex-direction: column; gap: 15px; overflow: hidden; position: relative;
+            padding: 10px 0; mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+            transition: opacity 0.6s ease;
+        }
+
+        .db-marquee-row { display: flex; gap: 15px; width: max-content; }
+        .db-marquee-row.scroll-right { animation: scrollRight 90s linear infinite; }
+        .db-marquee-row.scroll-left { animation: scrollLeft 80s linear infinite; }
+        .db-marquee-container:hover .db-marquee-row { animation-play-state: paused; }
+
+        @keyframes scrollRight { 0% { transform: translateX(0); } 100% { transform: translateX(50%); } }
+        @keyframes scrollLeft { 0% { transform: translateX(50%); } 100% { transform: translateX(0); } }
+
+        .db-mini-card {
+            display: flex; align-items: center; gap: 14px; padding: 10px; width: 280px;
+            background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border-color);
+            cursor: pointer; transition: var(--transition-smooth); flex-shrink: 0; box-shadow: var(--shadow-sm);
+        }
+        .db-mini-card:hover { border-color: var(--primary); transform: translateY(-4px); box-shadow: var(--shadow-md); }
+        .db-mini-card img { width: 70px; height: 50px; border-radius: 8px; object-fit: cover; }
+        .db-mini-card span { font-size: 14px; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4; color: var(--text-main); }
+
+        /* ================= פריסה מרכזית (Grid) ================= */
+        .main-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            grid-template-areas: "open sidebar" "blocked sidebar";
+            gap: 35px; max-width: 1400px; margin: 0 auto; width: 100%;
+        }
+
+        .section-open { grid-area: open; min-width: 0; }
+        .sidebar-column { grid-area: sidebar; display: flex; flex-direction: column; gap: 30px; position: sticky; top: 100px; height: max-content; z-index: 5; }
+        .section-blocked { grid-area: blocked; min-width: 0; }
+
+        .section-title { font-size: 1.6em; font-weight: 900; color: var(--text-main); margin-bottom: 25px; display: flex; align-items: center; gap: 12px; letter-spacing: -0.5px; }
+
+        /* ================= סרטונים בבדיקה (Queue) JS התאמה ל- ================= */
+        .checking-container {
+            background: var(--bg-glass); border-radius: var(--radius-lg); padding: 25px;
+            border: 1px solid var(--border-color); box-shadow: var(--shadow-md); display: none;
+            max-height: 50vh; overflow-y: auto; backdrop-filter: blur(20px);
+        }
+        
+        .checking-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(65px, 1fr)); gap: 12px; }
+        
+        .mini-check-box {
+            position: relative; width: 100%; padding-top: 100%; border-radius: var(--radius-sm); overflow: hidden;
+            background: var(--border-color); box-shadow: var(--shadow-sm); transition: var(--transition-smooth);
+        }
+        .mini-check-box > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.5; filter: grayscale(100%); z-index: 1; transition: var(--transition-smooth); }
+        .timer-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center; z-index: 10; pointer-events: none;
+            background: rgba(15, 23, 42, 0.7); color: white; font-weight: 800; font-size: 14px; backdrop-filter: blur(2px); text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+        }
+
+        /* כרטיסיות סרטונים וערוצים */
+        .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 28px; }
+        .channel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 24px; }
+        
+        .card {
+            background: var(--bg-card); border-radius: var(--radius-md); overflow: hidden;
+            border: 1px solid var(--border-color); box-shadow: var(--shadow-sm);
+            transition: var(--transition-smooth); position: relative; display: flex; flex-direction: column;
+        }
+        .card.active-playing { border-color: var(--primary); box-shadow: var(--shadow-glow); transform: translateY(-4px); border-width: 2px; }
+        .card.clickable { cursor: pointer; }
+        .card.clickable:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); border-color: rgba(79, 70, 229, 0.4); }
+
+        .thumb-wrap { position: relative; padding-top: 56.25%; background: var(--bg-dots); overflow: hidden; }
+        .thumb-wrap img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .card.clickable:hover .thumb-wrap img { transform: scale(1.08); opacity: 0.9; }
+
+        .play-btn {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.6);
+            width: 60px; height: 60px; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(8px);
+            border-radius: 50%; border: 2px solid rgba(255,255,255,0.8); color: white; display: flex; align-items: center; justify-content: center;
+            opacity: 0; transition: var(--transition-smooth);
+        }
+        .card.clickable:hover .play-btn { opacity: 1; transform: translate(-50%, -50%) scale(1); background: var(--primary); border-color: transparent; box-shadow: 0 0 20px rgba(79, 70, 229, 0.5); }
+
+        .card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .card-body h3 { font-size: 16px; font-weight: 800; line-height: 1.5; height: 48px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-bottom: 12px; color: var(--text-main); }
+        .card-meta { font-size: 13px; color: var(--text-muted); display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+        .card-meta div { display: flex; align-items: center; gap: 6px; }
+
+        .status-badge {
+            position: absolute; top: 12px; right: 12px; padding: 6px 14px; border-radius: var(--radius-full);
+            font-size: 12px; font-weight: 800; z-index: 2; backdrop-filter: blur(8px); box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            letter-spacing: 0.5px;
+        }
+        .status-open { background: rgba(16, 185, 129, 0.95); color: white; border: 1px solid #059669; }
+        .status-blocked { background: rgba(239, 68, 68, 0.95); color: white; border: 1px solid #dc2626; }
+        .status-history { background: rgba(15, 23, 42, 0.85); color: white; border: 1px solid rgba(255,255,255,0.3); }
+        .status-pending { background: rgba(245, 158, 11, 0.95); color: white; border: 1px solid #d97706; }
+
+        /* ערוצים */
+        .channel-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg);
+            padding: 30px 20px; text-align: center; cursor: pointer; transition: var(--transition-smooth); box-shadow: var(--shadow-sm);
+        }
+        .channel-card:hover { transform: translateY(-8px); border-color: var(--primary); box-shadow: var(--shadow-lg); }
+        .channel-card img { width: 90px; height: 90px; border-radius: 50%; margin-bottom: 15px; border: 3px solid var(--bg-body); box-shadow: var(--shadow-md); }
+        .channel-card h3 { font-size: 16px; font-weight: 800; color: var(--text-main); }
+
+        /* סרטונים חסומים */
+        .blocked-container { margin-top: 50px; display: none; width: 100%; }
+        .blocked-scroll { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 25px; scroll-behavior: smooth; width: 100%; }
+        .blocked-scroll::-webkit-scrollbar { height: 10px; }
+        .blocked-scroll::-webkit-scrollbar-track { background: var(--bg-card); border-radius: 10px; }
+        .blocked-scroll::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 10px; }
+        .blocked-scroll .card { flex: 0 0 240px; opacity: 0.8; filter: grayscale(30%); transition: 0.3s; }
+        .blocked-scroll .card:hover { opacity: 1; filter: grayscale(0%); }
+        
+        .netfree-check-btn {
+            background: var(--bg-card); color: var(--primary); border: 2px solid var(--primary);
+            padding: 10px 20px; border-radius: 12px; font-weight: 700; font-size: 14px;
+            cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; box-shadow: var(--shadow-sm);
+        }
+        .netfree-check-btn:hover { background: var(--primary); color: white; transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+        /* ================= מודל (Modal Player) ================= */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px);
+            display: flex; align-items: center; justify-content: center; z-index: 10000;
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease; padding: 20px;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        
+        .modal-content-wrapper { position: relative; width: 100%; max-width: 1100px; transform: scale(0.95) translateY(20px); transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); display: flex; flex-direction: column; gap: 12px; }
+        .modal-overlay.active .modal-content-wrapper { transform: scale(1) translateY(0); }
+        
+        .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; position: relative; z-index: 10001; margin-bottom: 5px;}
+        
+        .modal-content {
+            width: 100%; background: #000; border-radius: var(--radius-md); overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8); aspect-ratio: 16/9; border: 1px solid rgba(255,255,255,0.15);
+            position: relative;
+        }
+        .modal-content iframe { position: absolute; top: 0; left: 0; width: 100% !important; height: 100% !important; border: none; }
+        
+        .close-btn, .minimize-btn {
+            position: static; background: rgba(255,255,255,0.15); color: white; backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.2); padding: 10px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.3s; font-size: 14px;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .close-btn:hover { background: var(--danger); border-color: var(--danger); }
+        .minimize-btn:hover { background: var(--primary); border-color: var(--primary); }
+        
+        .external-yt-btn {
+            background: transparent; color: var(--text-muted); padding: 6px 12px; font-size: 13px; text-decoration: none; border-radius: 8px; border: 1px solid var(--border-color); display: flex; align-items: center; gap: 6px; font-weight: 600; transition: 0.3s;
+        }
+        .external-yt-btn:hover { background: var(--bg-body); color: var(--text-main); border-color: var(--text-muted); }
+
+        /* מיני נגן */
+        .modal-overlay.mini-player-mode { background: transparent; backdrop-filter: none; pointer-events: none; align-items: flex-end; justify-content: flex-end; padding: 30px; }
+        .modal-overlay.mini-player-mode .modal-content-wrapper { width: 400px; pointer-events: auto; box-shadow: 0 15px 40px rgba(0,0,0,0.6); transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); gap: 0; }
+        .modal-overlay.mini-player-mode .modal-header { position: absolute; top: -45px; right: 0; width: 100%; justify-content: flex-end; padding: 0; z-index: 10000; }
+        .modal-overlay.mini-player-mode .external-yt-btn { display: none; }
+        .modal-overlay.mini-player-mode .modal-content { border: 3px solid var(--primary); border-radius: 16px; }
+        .modal-overlay.mini-player-mode .minimize-btn, .modal-overlay.mini-player-mode .close-btn { padding: 6px 12px; font-size: 13px; }
+
+        /* הגדרות Modal */
+        .settings-modal {
+            background: var(--bg-card); padding: 40px; border-radius: var(--radius-lg);
+            width: 100%; max-width: 480px; border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg); transform: translateY(20px); transition: 0.4s; color: var(--text-main);
+        }
+        .modal-overlay.active .settings-modal { transform: translateY(0); }
+        .settings-modal h2 { margin-bottom: 25px; border-bottom: 2px solid var(--bg-body); padding-bottom: 15px; font-weight: 900; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .settings-group { margin-bottom: 25px; }
+        .settings-group label { display: block; font-weight: 700; margin-bottom: 10px; }
+        .settings-group input[type="number"], .settings-group select {
+            width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--border-color);
+            background: var(--bg-body); color: var(--text-main); font-size: 16px; outline: none; font-weight: 600;
+        }
+        .settings-group input:focus, .settings-group select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); }
+        .settings-warning { font-size: 13.5px; color: #b45309; background: #fef3c7; padding: 15px; border-radius: 10px; border: 1px solid #fde68a; margin-top: 15px; line-height: 1.5; font-weight: 600; display: flex; gap: 10px; align-items: flex-start;}
+
+        /* ================= התראות ובאנרים ================= */
+        .filter-banner {
+            position: fixed; bottom: 30px; left: 30px; background: var(--bg-glass); backdrop-filter: blur(20px);
+            border: 2px solid var(--primary); border-radius: var(--radius-lg); padding: 25px;
+            box-shadow: var(--shadow-lg); z-index: 9998; width: 350px; direction: rtl;
+            transform: translateX(-150%); transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .filter-banner.show { transform: translateX(0); }
+        .filter-banner h3 { font-size: 18px; margin-bottom: 10px; color: var(--text-main); font-weight: 800; display: flex; align-items: center; gap: 8px; }
+        .filter-banner p { font-size: 14px; color: var(--text-muted); margin-bottom: 15px; line-height: 1.4; }
+        .filter-banner select { width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-body); font-size: 15px; font-weight: 600; outline: none; }
+        .filter-banner button { width: 100%; background: var(--primary); color: white; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px;}
+        .filter-banner button:hover { background: var(--primary-hover); }
+        .close-banner-btn { position: absolute; top: 15px; left: 15px; width: auto !important; padding: 5px !important; background: transparent !important; color: var(--text-muted) !important; border: none; font-size: 18px; line-height: 1; }
+        .close-banner-btn:hover { color: var(--danger) !important; background: transparent !important; transform: scale(1.1); }
+        
+        #toast-notification {
+            position: fixed; bottom: 30px; right: 30px; background: var(--bg-card);
+            border-right: 5px solid var(--warning); padding: 18px 25px; border-radius: 14px;
+            box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 15px;
+            z-index: 10000; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease;
+            font-size: 15px; font-weight: 700; color: var(--text-main); border: 1px solid var(--border-color); direction: rtl;
+        }
+        .toast-hidden { transform: translateX(150%); opacity: 0; pointer-events: none; }
+        #toast-notification button { background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); cursor: pointer; transition: 0.2s; }
+        #toast-notification button:hover { color: var(--danger); background: #fee2e2; border-color: #fca5a5; }
+        
+        .netfree-detected-banner {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-150%);
+            background: linear-gradient(135deg, #10b981, #059669); color: white;
+            padding: 12px 25px; border-radius: 50px; font-weight: 800; font-size: 15px;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4); z-index: 9999;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .netfree-detected-banner.show { transform: translateX(-50%) translateY(0); }
+
+        .loader { border: 3px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; width: 22px; height: 22px; animation: spin 1s linear infinite; display: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ================= רספונסיביות מובייל ================= */
+        @media (max-width: 1024px) {
+            body { padding: 90px 15px 90px 15px !important; }
+            .dashboard-sidebar {
+                position: fixed; bottom: 0; left: 0; right: 0; top: auto; width: 100%; height: auto; border-radius: 0;
+                flex-direction: row; justify-content: space-around; padding: 10px; z-index: 1000;
+                border-top: 1px solid var(--border-color); border-left: none; border-right: none; border-bottom: none; box-shadow: 0 -5px 15px rgba(0,0,0,0.05); background: var(--bg-glass-hover);
+            }
+            .sidebar-toggle-btn, .logo-area { display: none; }
+            .sidebar-nav { flex-direction: row; gap: 5px; width: 100%; justify-content: space-around; }
+            .sidebar-nav button { padding: 10px; font-size: 13px; flex: 1; flex-direction: column; gap: 5px; text-align: center; border-radius: var(--radius-sm); }
+            
+            .top-bar-fixed { width: calc(100% - 30px); left: 15px; right: 15px; flex-direction: row-reverse; justify-content: space-between; border-radius: var(--radius-md); }
+            
+            .main-layout { display: flex; flex-direction: column; width: 100%; }
+            .section-open { order: 1; }
+            .sidebar-column { order: 2; position: static; height: auto; }
+            .section-blocked { order: 3; }
+            
+            .search-controls { flex-direction: column; }
+            .btn-search { min-width: auto; padding: 15px; }
+            
+            .modal-overlay.mini-player-mode { padding: 15px; }
+            .modal-overlay.mini-player-mode .modal-content-wrapper { width: 100%; max-width: 320px; }
+            .modal-overlay.mini-player-mode .modal-header { top: -35px; }
+            .modal-header { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+            .external-yt-btn { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- תפריט צד ראשי -->
+<aside class="dashboard-sidebar" id="mainSidebar">
+    <button class="sidebar-toggle-btn" onclick="toggleSidebar()" title="מזער/הגדל תפריט"><span class="material-symbols-rounded">chevron_right</span></button>
+    <div class="logo-area" onclick="window.location.reload()">
+        <h1>יו-טוב</h1>
+        <p style="color: var(--text-muted); font-size: 13px; font-weight: 600;">מנוע וידאו מסונן</p>
+    </div>
+    <nav class="sidebar-nav">
+        <button onclick="switchMainTab('search')" id="nav-search" class="active-nav">
+            <span class="material-symbols-rounded" style="font-size: 24px;">search</span> <span class="nav-text">חיפוש ראשי</span>
+        </button>
+        <button onclick="switchMainTab('watched')" id="nav-history-watched">
+            <span class="material-symbols-rounded" style="font-size: 24px;">history</span> <span class="nav-text">היסטוריית צפיות</span>
+        </button>
+        <button onclick="switchMainTab('opened')" id="nav-history-opened">
+            <span class="material-symbols-rounded" style="font-size: 24px;">lock_open</span> <span class="nav-text">היסטוריית פתוחים</span>
+        </button>
+    </nav>
+</aside>
+
+<!-- פאנל עליון צף שמאלי -->
+<div class="top-bar-fixed" id="authContainer">
+    <!-- דינמי דרך JS (הגדרות, מצב לילה, התחברות) -->
+</div>
+
+<!-- באנר נטפרי -->
+<div id="netfreeDetectedBanner" class="netfree-detected-banner">
+    <span class="material-symbols-rounded">security</span> זיהינו שאתם בסינון נטפרי! מתאימים את האתר עבורכם.
+</div>
+
+<!-- באנר בחירת סינון -->
+<div id="filterSelectionBanner" class="filter-banner">
+    <button class="close-banner-btn" onclick="closeFilterBanner()" title="סגור"><span class="material-symbols-rounded">close</span></button>
+    <h3><span class="material-symbols-rounded">security</span> אנא בחר את הסינון שלך</h3>
+    <p>כדי שנוכל להציג לך תוצאות מדויקות ושמירות מהמאגר, נשמח לדעת באיזה סינון אתה משתמש.</p>
+    <select id="userFilterSelect">
+        <option value="Etrog">אתרוג</option>
+        <option value="Rimon">רימון</option>
+        <option value="Askan">עסקן</option>
+        <option value="KosherSmartphone">סמארטפון כשר</option>
+        <option value="NetSpark">נטספארק / סינון אחר</option>
+        <option value="None">ללא סינון / לא ידוע</option>
+    </select>
+    <button onclick="saveUserFilter()">שמור והמשך</button>
+</div>
+
+<!-- ======================= אזור תוכן מרכזי מתחלף ======================= -->
+
+<!-- 1. חלון חיפוש ראשי -->
+<div id="view-search">
+    <div class="hero-section">
+        <h2>מנוע חיפוש מסונן וחכם</h2>
+        <p>חפש סרטונים או ערוצים, צפה מיד במה שפתוח בסינון שלך.</p>
+    </div>
+
+    <div class="search-container">
+        <div class="search-type-toggle">
+            <input type="radio" id="typeVideo" name="searchType" value="video" checked>
+            <label for="typeVideo"><span class="material-symbols-rounded">movie</span> חיפוש סרטונים</label>
+            
+            <input type="radio" id="typeChannel" name="searchType" value="channel">
+            <label for="typeChannel"><span class="material-symbols-rounded">tv</span> חיפוש ערוצים</label>
+        </div>
+        
+        <div class="search-controls">
+            <div class="search-input-wrapper">
+                <input type="text" id="searchInput" placeholder="הקלד כאן לחיפוש..." onkeypress="if(event.key === 'Enter') handleSearch(false)">
+            </div>
+            <button id="searchBtn" class="btn-search" onclick="handleSearch(false)">
+                <span class="loader" id="searchLoader"></span>
+                <span id="searchText">חפש</span>
+            </button>
+            <button id="randomBtn" class="btn-search" style="background: linear-gradient(135deg, var(--accent), #7c3aed); min-width: auto; padding: 0 20px; font-size: 24px; border-radius: 12px;" onclick="playRandomVideo()" title="נגן סרטון אקראי">
+                <span class="material-symbols-rounded">shuffle</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- מאגר סרטונים פתוחים (DB Showcase) חלון גדול -->
+    <div class="db-showcase-wrapper" id="dbShowcase">
+        <div class="db-showcase-header">
+            <div class="db-showcase-title">
+                <span class="material-symbols-rounded" style="color: var(--warning);">local_fire_department</span> סרטונים פתוחים במאגר (<span id="showcaseFilterName">...</span>)
+            </div>
+            <input type="text" class="db-search-input" id="dbSearchInput" placeholder="🔍 חפש בסרטונים הפתוחים..." onkeyup="filterDbShowcase()">
+        </div>
+        <div class="db-marquee-container" id="dbMarqueeContainer">
+            <!-- השורות יוזרקו לכאן דרך JS -->
+        </div>
+    </div>
+
+    <div class="main-layout" id="mainLayout">
+        
+        <!-- אזור התוצאות הראשי -->
+        <div class="section-open" id="mainContentArea">
+            <div id="searchResultsView">
+                <div class="section-title" id="mainAreaTitle"><span class="material-symbols-rounded" style="color: var(--primary);">auto_awesome</span> סרטונים זמינים</div>
+                <div id="openGrid" class="video-grid"></div>
+                <div id="channelGrid" class="channel-grid" style="display: none;"></div>
+                
+                <div style="text-align: center; margin-top: 40px;">
+                    <button id="loadMoreBtn" class="btn-base" style="background: var(--bg-glass); border: 2px solid var(--border-color); color: var(--text-main); margin: auto; display: none;" onclick="handleSearch(true)">טען עוד תוצאות <span class="material-symbols-rounded">expand_more</span></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- עמודת צד (Sidebar של תוצאות - בבדיקה) -->
+        <div class="sidebar-column">
+            <!-- צד בבדיקה -->
+            <div class="section-checking checking-container" id="checkingSidebarWrapper">
+                <div class="section-title" style="font-size: 1.2em; color: var(--warning); margin-bottom: 15px;"><span class="material-symbols-rounded">pending</span> בבדיקה...</div>
+                <div class="checking-grid" id="checkingGrid"></div>
+            </div>
+
+            <!-- חסות מקורי -->
+            <div class="section-ads">
+                <div style="background: var(--bg-glass); padding: 20px; border-radius: var(--radius-lg); border: 1px solid var(--border-color); text-align: center; box-shadow: var(--shadow-sm);">
+                    <h4 style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px; font-weight: 800; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 5px;"><span class="material-symbols-rounded" style="font-size: 16px;">lightbulb</span> חסות</h4>
+                    <div style="width: 100%; height: 250px; background: var(--bg-body); border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--border-color); color: var(--text-muted); font-weight: bold;">
+                        שטח פרסום
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- תחתית חסומים -->
+        <div class="section-blocked blocked-container" id="blockedSection">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <div class="section-title" style="font-size: 1.4em; color: var(--text-muted); margin: 0;"><span class="material-symbols-rounded">block</span> נחסם / טרם נבדק</div>
+                <button class="netfree-check-btn" id="btnNetFreeDeepCheck" style="display: none;" onclick="checkNetFreeAdvancedStatus()">
+                    <span class="material-symbols-rounded" style="font-size: 18px;">plagiarism</span> בדיקה מורחבת בנטפרי
+                </button>
+            </div>
+            <div class="blocked-scroll" id="blockedRow"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. חלון היסטוריה (מושפע מהדשבורד) -->
+<div id="view-history" style="display: none;">
+    <div class="section-title" style="justify-content: space-between; flex-wrap: wrap; margin-bottom: 30px; margin-top: 20px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <span id="historyTitleIcon" style="display: inline-flex;"><span class="material-symbols-rounded">history</span></span> <span id="historyTitleText">היסטוריה</span>
+        </div>
+        <!-- שדה חיפוש בהיסטוריה -->
+        <input type="text" id="historySearchInput" placeholder="🔍 חפש בתוצאות אלו..." onkeyup="filterHistory()" class="db-search-input" style="max-width: 300px; padding: 10px 20px;">
+    </div>
+
+    <div id="historyGrid" class="video-grid"></div>
+    
+    <div style="text-align: center; margin-top: 40px;">
+        <button id="loadMoreHistoryBtn" class="btn-base" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; margin: auto; display: none;" onclick="fetchAndShowHistory(true)">טען היסטוריה ישנה יותר <span class="material-symbols-rounded">history</span></button>
+    </div>
+</div>
+
+<div style="text-align: center; padding: 50px 20px; color: var(--text-muted); font-size: 14px; font-weight: 600; margin-top: 40px; border-top: 1px solid var(--border-color);">
+    נבנה על ידי <strong onclick="handleSecretTrigger()" style="cursor: pointer; color: var(--primary);">'לב טוב'</strong> | שדרוג ממשק מתקדם 2026<br>
+    <a href="mailto:myylbwt@gmail.com" style="color: var(--primary); text-decoration: none; font-weight: bold;">myylbwt@gmail.com</a>
+    <div style="margin-top: 20px;">
+        <button onclick="promptUserForKey()" class="btn-base" style="background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted); display: inline-flex; margin: auto; font-size: 13px;"><span class="material-symbols-rounded" style="font-size: 16px;">vpn_key</span> הגדר מפתח API אישי</button>
+    </div>
+</div>
+
+<!-- מודל נגן -->
+<div class="modal-overlay" id="videoModal">
+    <div class="modal-content-wrapper">
+        <div class="modal-header">
+            <!-- כפתור פתיחה חיצוני לפתרון באגים של חברות סינון -->
+            <a id="externalYtLink" href="#" target="_blank" class="external-yt-btn">
+                <span class="material-symbols-rounded">open_in_new</span> צפה ישירות ביוטיוב
+            </a>
+            <div style="display: flex; gap: 12px;">
+                <button class="minimize-btn" id="minimizeBtn" onclick="toggleMiniPlayer()"><span class="material-symbols-rounded">keyboard_arrow_down</span> מזער</button>
+                <button class="close-btn" onclick="closePlayer()"><span class="material-symbols-rounded">close</span> סגור</button>
+            </div>
+        </div>
+        <div class="modal-content" id="playerContainerWrapper">
+            <div id="playerContainer"></div>
+        </div>
+    </div>
+</div>
+
+<!-- מודל הגדרות -->
+<div class="modal-overlay" id="settingsModal">
+    <div class="settings-modal">
+        <h2><span class="material-symbols-rounded" style="font-size: 32px;">settings</span> הגדרות מערכת</h2>
+        <div class="settings-group">
+            <label>סוג סינון מוגדר:</label>
+            <select id="settingsFilterSelect">
+                <option value="NetFree">נטפרי (NetFree)</option>
+                <option value="Etrog">אתרוג</option>
+                <option value="Rimon">רימון</option>
+                <option value="Askan">עסקן</option>
+                <option value="KosherSmartphone">סמארטפון כשר</option>
+                <option value="NetSpark">נטספארק</option>
+                <option value="None">ללא / אחר</option>
+            </select>
+        </div>
+        <div class="settings-group">
+            <label>כמות סרטונים לבדיקה במקביל:</label>
+            <input type="number" id="concurrentInput" min="1" max="50" value="5">
+            <div class="settings-warning">
+                <span class="material-symbols-rounded">warning</span>
+                <div>
+                    <strong>שים לב (ניסיוני):</strong> העלאת המספר מעל 5 עשויה לזרז את החיפוש, אך יכולה לגרום לעומס ולהוביל לזיהוי שגוי (Timeouts) במיוחד בחיבורים איטיים.
+                </div>
+            </div>
+        </div>
+        <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 35px;">
+            <button class="btn-base" style="background: var(--bg-body); border: 1px solid var(--border-color);" onclick="closeSettings()">ביטול</button>
+            <button class="btn-base" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white;" onclick="saveSettings()">שמור הגדרות</button>
+        </div>
+    </div>
+</div>
+
+<!-- התראת מערכת קופצת -->
+<div id="toast-notification" class="toast-hidden">
+    <span class="material-symbols-rounded" style="color: var(--warning); font-size: 28px;">lightbulb</span>
+    <span id="toast-message"></span>
+    <button onclick="document.getElementById('toast-notification').classList.add('toast-hidden')"><span class="material-symbols-rounded" style="font-size: 18px;">close</span></button>
+</div>
+
+<!-- ========================================================================= -->
+<!-- ========== הבלוק המקורי המדויק שלך! רק האימוג'ים הוחלפו באייקונים ========== -->
+<!-- ========================================================================= -->
+<script>
+    // מזעור תפריט
+    function toggleSidebar() {
+        const sidebar = document.getElementById('mainSidebar');
+        sidebar.classList.toggle('minimized');
+        document.body.classList.toggle('sidebar-minimized');
+        localStorage.setItem('sidebarMin', sidebar.classList.contains('minimized'));
+    }
+
+    if(localStorage.getItem('sidebarMin') === 'true') {
+        document.getElementById('mainSidebar').classList.add('minimized');
+        document.body.classList.add('sidebar-minimized');
+    }
+
+    // סגירת חלונות בלחיצה על הרקע השחור מסביב
+    document.getElementById('videoModal').addEventListener('click', function(e) {
+        if (e.target === this && !this.classList.contains('mini-player-mode')) {
+            closePlayer();
+        }
+    });
+
+    // סעיף 3: האזנה להודעות יוטיוב גלובליות במצב המעקף כדי להעביר לשיר הבא כשהסרטון מסתיים
+    window.addEventListener('message', function(e) {
+        try {
+            const data = JSON.parse(e.data);
+            if (data.event === 'infoDelivery' && data.info && data.info.playerState === 0) {
+                const modal = document.getElementById('videoModal');
+                if (modal && modal.classList.contains('active')) {
+                    playNextVideo();
+                }
+            }
+        } catch(err) {}
+    });
+
+    // ================= הגדרות מערכת =================
+    const CONFIG = {
+        API_KEYS: [
+            'AIzaSyC1bz6pO3sc0DhWW4e7Sp3WLNVsUAi8l2s',
+            'AIzaSyCraHPSyGJY1nLUncF0WovPluB_iHf2Isc',
+            'AIzaSyClbzreAS3p3pzS16vpjgb41KAKIHL5Vtk',
+            'AIzaSyDZkav8LlYvoHWGQtbD0oDrveE-hqGxYmw'
+        ],
+        CURRENT_KEY_INDEX: 0,
+        SUPABASE_URL: 'https://rqeluyixgdepgjubersr.supabase.co',
+        SUPABASE_KEY: 'sb_publishable_VmT1Idb6Ze1OPYOdBLugPA_VzhSVglQ'
+    };
+
+    const supabaseClient = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+    let currentUser = null;
+    let videoCache = {};
+    let isYTReady = false;
+    let detectedFilter = localStorage.getItem('userSelectedFilter') || 'Unknown';
+    let currentQuery = '';
+    let currentChannelId = '';
+    let nextPageToken = '';
+    let historyOffset = 0; 
+    const HISTORY_PAGE_SIZE = 50;
+    
+    // משתני הגדרות ונגן
+    let dynamicCheckTimeout = 12000;
+    let concurrentChecks = 5; 
+    let ytModalPlayer = null;
+    let currentPlayingVideoId = null;
+    let apiRetryCount = 0; 
+
+    // מערכת ניווט חדשה לדשבורד
+    function switchMainTab(view) {
+        document.querySelectorAll('.sidebar-nav button').forEach(b => b.classList.remove('active-nav'));
+        document.getElementById('historySearchInput').value = ''; 
+
+        if (view === 'search') {
+            document.getElementById('nav-search').classList.add('active-nav');
+            document.getElementById('view-history').style.display = 'none';
+            document.getElementById('view-search').style.display = 'block';
+            if (currentQuery === '' && !currentChannelId) document.getElementById('dbShowcase').style.display = 'block';
+        } 
+        else if (view === 'watched') {
+            document.getElementById('nav-history-watched').classList.add('active-nav');
+            document.getElementById('view-search').style.display = 'none';
+            document.getElementById('view-history').style.display = 'block';
+            document.getElementById('historyTitleIcon').innerHTML = '<span class="material-symbols-rounded">history</span>';
+            document.getElementById('historyTitleText').innerText = 'היסטוריית צפיות';
+            fetchAndShowHistory(false);
+        } 
+        else if (view === 'opened') {
+            document.getElementById('nav-history-opened').classList.add('active-nav');
+            document.getElementById('view-search').style.display = 'none';
+            document.getElementById('view-history').style.display = 'block';
+            document.getElementById('historyTitleIcon').innerHTML = '<span class="material-symbols-rounded">lock_open</span>';
+            document.getElementById('historyTitleText').innerText = 'היסטוריית פתוחים שזוהו אצלי';
+            fetchAndShowOpenedResults();
+        }
+    }
+
+    function filterHistory() {
+        const query = document.getElementById('historySearchInput').value.toLowerCase();
+        const cards = document.querySelectorAll('#historyGrid .card');
+        
+        cards.forEach(card => {
+            const title = card.dataset.title ? card.dataset.title.toLowerCase() : '';
+            card.style.display = title.includes(query) ? 'block' : 'none';
+        });
+    }
+
+    // ================= מצב פיתוח =================
+    let secretClickCount = 0;
+    let secretClickTimer;
+
+    function handleSecretTrigger() {
+        secretClickCount++;
+        clearTimeout(secretClickTimer);
+        secretClickTimer = setTimeout(() => { secretClickCount = 0; }, 1500);
+        
+        if (secretClickCount === 5) {
+            secretClickCount = 0;
+            toggleNetFreeSimulation();
+        }
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.altKey && (e.key === 'n' || e.key === 'N' || e.key === 'מ')) {
+            e.preventDefault();
+            toggleNetFreeSimulation();
+        }
+    });
+
+    function toggleNetFreeSimulation() {
+        const isSimulating = sessionStorage.getItem('simulate_netfree');
+        if (isSimulating) {
+            sessionStorage.removeItem('simulate_netfree');
+            alert("מצב מפתח: סימולציית נטפרי כובתה.");
+        } else {
+            sessionStorage.setItem('simulate_netfree', 'true');
+            alert("מצב מפתח: סימולציית נטפרי הופעלה בהצלחה!");
+        }
+        window.location.reload();
+    }
+
+    window.onYouTubeIframeAPIReady = function() { 
+        isYTReady = true; 
+    };
+
+    // ================= אתחול ומצב לילה =================
+    function initDarkMode() { if (localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark-mode'); }
+    function toggleDarkMode() { document.body.classList.toggle('dark-mode'); localStorage.setItem('darkMode', document.body.classList.contains('dark-mode')); }
+    initDarkMode();
+
+    if(localStorage.getItem('concurrentChecks')) {
+        concurrentChecks = parseInt(localStorage.getItem('concurrentChecks'));
+        document.getElementById('concurrentInput').value = concurrentChecks;
+    }
+
+    // ================= זיהוי סינון ובאנרים =================
+    function closeFilterBanner() {
+        document.getElementById('filterSelectionBanner').classList.remove('show');
+    }
+
+    async function initSystem() {
+        const savedFilter = localStorage.getItem('userSelectedFilter');
+        let isNetfreeEnv = false;
+
+        if (sessionStorage.getItem('simulate_netfree') === 'true') {
+            isNetfreeEnv = true;
+        } else {
+            try {
+                // אנו עוטפים את הבדיקה ב-catch כדי שלא תפריע במידה ויש חסימת CORS תקינה כשלא בנטפרי
+                const response = await fetch('https://netfree.link/api/user', { cache: 'no-store' });
+                if(response.ok) isNetfreeEnv = true;
+            } catch (e) { /* התעלמות מכוונת מקריסת ה-CORS כאן. */ } 
+        }
+
+        if (isNetfreeEnv) {
+            detectedFilter = 'NetFree';
+            localStorage.setItem('userSelectedFilter', 'NetFree');
+            document.getElementById('btnNetFreeDeepCheck').style.display = 'inline-flex';
+            document.getElementById('filterSelectionBanner').classList.remove('show'); 
+            
+            const nfBanner = document.getElementById('netfreeDetectedBanner');
+            nfBanner.classList.add('show');
+            setTimeout(() => nfBanner.classList.remove('show'), 5000);
+            
+        } else {
+            initSpeedTest();
+            if (!savedFilter || savedFilter === 'Unknown') {
+                setTimeout(() => document.getElementById('filterSelectionBanner').classList.add('show'), 1500);
+            } else {
+                detectedFilter = savedFilter;
+            }
+        }
+
+        document.getElementById('settingsFilterSelect').value = detectedFilter;
+
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        handleAuthChange(session);
+        supabaseClient.auth.onAuthStateChange((_event, session) => handleAuthChange(session));
+
+        loadDatabaseShowcase();
+    }
+
+    function saveUserFilter() {
+        const select = document.getElementById('userFilterSelect');
+        detectedFilter = select.value;
+        localStorage.setItem('userSelectedFilter', detectedFilter);
+        document.getElementById('filterSelectionBanner').classList.remove('show');
+        document.getElementById('settingsFilterSelect').value = detectedFilter;
+        showToast("הסינון עודכן בהצלחה! מתאים את האתר עבורך.");
+        loadDatabaseShowcase();
+    }
+
+    // ================= מאגר סרטונים בחלון הגדול =================
+    let dbShowcaseOffset = 0;
+    let dbShowcaseTimer = null;
+
+    async function loadDatabaseShowcase() {
+        const showcaseWrapper = document.getElementById('dbShowcase');
+        const titleSpan = document.getElementById('showcaseFilterName');
+        
+        titleSpan.innerText = detectedFilter === 'NetFree' ? 'נטפרי' : 
+                              detectedFilter === 'Etrog' ? 'אתרוג' : 
+                              detectedFilter === 'Rimon' ? 'רימון' : 'כללי';
+
+        if (detectedFilter === 'Unknown' || detectedFilter === 'None') {
+            showcaseWrapper.style.display = 'none';
+            return;
+        }
+
+        dbShowcaseOffset = 0;
+        fetchShowcaseBatch();
+    }
+
+    async function fetchShowcaseBatch() {
+        clearTimeout(dbShowcaseTimer);
+        const query = document.getElementById('dbSearchInput').value.trim();
+        if (query) return;
+
+        try {
+            const { data } = await supabaseClient.from('videos').select('*')
+                .eq('status', 'open').eq('filter_provider', detectedFilter)
+                .order('updated_at', { ascending: false })
+                .range(dbShowcaseOffset, dbShowcaseOffset + 99); 
+            
+            if (data && data.length > 0) {
+                document.getElementById('dbShowcase').style.display = 'block';
+                const container = document.getElementById('dbMarqueeContainer');
+                container.style.opacity = 0;
+                
+                setTimeout(() => {
+                    renderDbShowcase(data);
+                    container.style.opacity = 1;
+                }, 500);
+
+                dbShowcaseOffset += 100;
+                dbShowcaseTimer = setTimeout(fetchShowcaseBatch, 40000);
+            } else if (dbShowcaseOffset > 0) {
+                dbShowcaseOffset = 0;
+                fetchShowcaseBatch();
+            } else {
+                document.getElementById('dbShowcase').style.display = 'none';
+            }
+        } catch(e) { console.error("Error loading showcase:", e); }
+    }
+
+    function renderDbShowcase(videos) {
+        const container = document.getElementById('dbMarqueeContainer');
+        container.innerHTML = '';
+        
+        if(videos.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding: 20px; color:var(--text-muted);">לא נמצאו סרטונים תואמים בחיפוש.</div>';
+            return;
+        }
+
+        const rows = [[], [], []];
+        videos.forEach((v, index) => {
+            rows[index % 3].push(v);
+        });
+
+        rows.forEach((rowVideos, rowIndex) => {
+            if(rowVideos.length === 0) return;
+            const rowDiv = document.createElement('div');
+            rowDiv.className = `db-marquee-row ${rowIndex % 2 === 0 ? 'scroll-right' : 'scroll-left'}`;
+            
+            const createHtml = () => rowVideos.map(v => `
+                <div class="db-mini-card" onclick="openPlayerModal('${v.video_id}', '${v.title.replace(/'/g, "\\'")}', 'https://i.ytimg.com/vi/${v.video_id}/mqdefault.jpg')">
+                    <img src="https://i.ytimg.com/vi/${v.video_id}/mqdefault.jpg" loading="lazy">
+                    <span title="${v.title}">${v.title}</span>
+                </div>
+            `).join('');
+
+            rowDiv.innerHTML = createHtml() + createHtml();
+            container.appendChild(rowDiv);
+        });
+    }
+
+    async function filterDbShowcase() {
+        clearTimeout(dbShowcaseTimer); 
+        const query = document.getElementById('dbSearchInput').value.trim();
+        
+        if(!query) {
+            dbShowcaseOffset = 0;
+            fetchShowcaseBatch();
+            return;
+        }
+
+        try {
+            const { data } = await supabaseClient.from('videos').select('*')
+                .eq('status', 'open').eq('filter_provider', detectedFilter)
+                .ilike('title', `%${query}%`)
+                .order('updated_at', { ascending: false })
+                .limit(100);
+                
+            renderDbShowcase(data || []);
+        } catch(e) { console.error("Error searching in DB showcase:", e); }
+    }
+
+    initSystem();
+
+    // ================= בדיקת מהירות =================
+    function testInternetSpeed() {
+        return new Promise((resolve) => {
+            const img = new Image(); const startTime = new Date().getTime();
+            img.onload = function() {
+                const duration = (new Date().getTime() - startTime) / 1000; 
+                resolve(parseFloat(((1000000 / duration) / 1024 / 1024).toFixed(1)));
+            }
+            img.onerror = function() { resolve(10); }
+            img.src = "https://i.ytimg.com/vi/LXb3EKWsInQ/maxresdefault.jpg?cache=" + startTime;
+        });
+    }
+
+    async function initSpeedTest() {
+        const speed = await testInternetSpeed();
+        if (speed < 3.5) { dynamicCheckTimeout = 25000; }
+        else if (speed > 15) { dynamicCheckTimeout = 8000; }
+        else { dynamicCheckTimeout = 12000; }
+    }
+
+    function showToast(msg) {
+        document.getElementById('toast-message').innerText = msg;
+        const toast = document.getElementById('toast-notification');
+        toast.classList.remove('toast-hidden');
+        setTimeout(() => { toast.classList.add('toast-hidden'); }, 6000); 
+    }
+
+    // ================= Auth והגדרות =================
+    function handleAuthChange(session) {
+        currentUser = session ? session.user : null;
+        const authContainer = document.getElementById('authContainer');
+        const darkModeBtn = `<button class="btn-icon" onclick="toggleDarkMode()" title="החלף עיצוב"><span class="material-symbols-rounded">dark_mode</span></button>`;
+        const settingsBtn = `<button class="btn-icon" onclick="openSettings()" title="הגדרות"><span class="material-symbols-rounded">settings</span></button>`;
+
+        if (currentUser) {
+            authContainer.innerHTML = `
+                ${settingsBtn}${darkModeBtn}
+                <div class="user-profile"><img src="${currentUser.user_metadata.avatar_url || 'https://www.gravatar.com/avatar/?d=mp'}" referrerpolicy="no-referrer"><span>${currentUser.user_metadata.full_name || 'משתמש'}</span></div>
+                <button class="btn-icon" title="התנתק" style="color:var(--danger);" onclick="logout()"><span class="material-symbols-rounded">logout</span></button>
+            `;
+            if (detectedFilter !== 'NetFree' && currentQuery === '') switchMainTab('watched');
+        } else {
+            authContainer.innerHTML = `${settingsBtn}${darkModeBtn}<button class="btn-base btn-google" onclick="loginWithGoogle()"><img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg"> התחבר</button>`;
+        }
+    }
+
+    async function loginWithGoogle() { 
+        const { error } = await supabaseClient.auth.signInWithOAuth({ 
+            provider: 'google', 
+            options: { 
+                redirectTo: window.location.origin + window.location.pathname,
+                queryParams: {
+                    access_type: 'offline',
+                    prompt: 'consent'
+                }
+            } 
+        }); 
+        if (error) alert("שגיאה בהתחברות: " + error.message); 
+    }
+    
+    async function logout() { await supabaseClient.auth.signOut(); window.location.reload(); }
+
+    function getActiveApiKey() { return sessionStorage.getItem('user_api_key') || CONFIG.API_KEYS[CONFIG.CURRENT_KEY_INDEX]; }
+    function rotateApiKey() { if (!sessionStorage.getItem('user_api_key')) CONFIG.CURRENT_KEY_INDEX = (CONFIG.CURRENT_KEY_INDEX + 1) % CONFIG.API_KEYS.length; }
+    function promptUserForKey() { const key = prompt("הכנס מפתח API משלך:"); if (key) { sessionStorage.setItem('user_api_key', key); alert("המפתח נשמר בהצלחה!"); } }
+
+    function openSettings() { document.getElementById('settingsModal').classList.add('active'); }
+    function closeSettings() { document.getElementById('settingsModal').classList.remove('active'); }
+    function saveSettings() {
+        const val = parseInt(document.getElementById('concurrentInput').value);
+        const filterVal = document.getElementById('settingsFilterSelect').value;
+        
+        if(val >= 1 && val <= 50) { 
+            concurrentChecks = val; 
+            localStorage.setItem('concurrentChecks', val); 
+        } else { 
+            alert("אנא הזן מספר בין 1 ל-50."); 
+            return;
+        }
+
+        if(filterVal !== detectedFilter) {
+            detectedFilter = filterVal;
+            localStorage.setItem('userSelectedFilter', detectedFilter);
+            loadDatabaseShowcase();
+        }
+
+        closeSettings(); 
+        showToast("ההגדרות נשמרו בהצלחה."); 
+    }
+
+    function formatDate(dateString) { return new Date(dateString).toLocaleDateString('he-IL', { year: 'numeric', month: 'short', day: 'numeric' }); }
+
+    // ================= חיפוש =================
+    async function handleSearch(isLoadMore = false, forceChannelId = null) {
+        
+        const searchType = document.querySelector('input[name="searchType"]:checked').value;
+        const queryInput = document.getElementById('searchInput').value.trim();
+        if (!queryInput && !forceChannelId) return;
+
+        setLoading(true, isLoadMore);
+
+        if (!isLoadMore) {
+            switchMainTab('search');
+            currentQuery = queryInput; currentChannelId = forceChannelId || ''; nextPageToken = '';
+            document.getElementById('checkingGrid').innerHTML = ''; document.getElementById('openGrid').innerHTML = '';
+            document.getElementById('channelGrid').innerHTML = ''; document.getElementById('blockedRow').innerHTML = '';
+            document.getElementById('checkingSidebarWrapper').style.display = 'none'; document.getElementById('blockedSection').style.display = 'none';
+            document.getElementById('dbShowcase').style.display = 'none';
+            document.getElementById('mainAreaTitle').innerHTML = '<span class="material-symbols-rounded" style="color: var(--primary);">auto_awesome</span> תוצאות החיפוש';
+        }
+
+        try {
+            let apiUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=50&key=${getActiveApiKey()}`;
+            
+            if (currentChannelId) {
+                apiUrl += `&channelId=${currentChannelId}&order=date&type=video`;
+                document.getElementById('channelGrid').style.display = 'none'; document.getElementById('openGrid').style.display = 'grid';
+            } else if (searchType === 'channel') {
+                apiUrl += `&q=${encodeURIComponent(currentQuery)}&type=channel`;
+                document.getElementById('channelGrid').style.display = 'grid'; document.getElementById('openGrid').style.display = 'none';
+            } else {
+                apiUrl += `&q=${encodeURIComponent(currentQuery)}&type=video`;
+                document.getElementById('channelGrid').style.display = 'none'; document.getElementById('openGrid').style.display = 'grid';
+            }
+
+            if (nextPageToken) apiUrl += `&pageToken=${nextPageToken}`;
+
+            const response = await fetch(apiUrl);
+            const data = await response.json();
+            
+            if (data.error) throw new Error(data.error.message);
+            apiRetryCount = 0;
+            
+            nextPageToken = data.nextPageToken || '';
+            document.getElementById('loadMoreBtn').style.display = nextPageToken ? 'inline-flex' : 'none';
+
+            if (data.items.length === 0 && !isLoadMore) return alert("לא נמצאו תוצאות.");
+
+            if (searchType === 'channel' && !currentChannelId) data.items.forEach(c => renderChannelCard(c));
+            else processVideos(data.items);
+
+        } catch (e) {
+            if (e.message.includes('quota') || e.message.includes('403') || e.message.includes('exceeded')) {
+                if (apiRetryCount < CONFIG.API_KEYS.length) {
+                    rotateApiKey(); apiRetryCount++;
+                    return handleSearch(isLoadMore, forceChannelId); 
+                } else {
+                    alert("כל מפתחות הגיבוי שלנו נוצלו להיום. אנא הגדר מפתח אישי בהגדרות.");
+                }
+            } else { alert("שגיאה: " + e.message); }
+        } finally { setLoading(false, isLoadMore); }
+    }
+
+    function searchChannelVideos(channelId, channelName) {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('mainAreaTitle').innerHTML = `<span class="material-symbols-rounded" style="color: var(--primary);">tv</span> סרטונים מערוץ: ${channelName}`;
+        handleSearch(false, channelId);
+    }
+
+    function renderChannelCard(channel) {
+        const id = channel.id.channelId; const title = channel.snippet.channelTitle || channel.snippet.title;
+        const div = document.createElement('div'); div.className = 'channel-card'; div.onclick = () => searchChannelVideos(id, title);
+        div.innerHTML = `<img src="${channel.snippet.thumbnails.medium.url}"><h3>${title}</h3><div style="font-size:13px; color:var(--text-muted); margin-top:10px; font-weight:600;">לחץ לצפייה בערוץ</div>`;
+        document.getElementById('channelGrid').appendChild(div);
+    }
+
+    // ================= לוגיקת בדיקת סרטונים אסינכרונית =================
+    async function processVideos(videos) {
+        document.getElementById('checkingSidebarWrapper').style.display = 'block';
+        document.getElementById('blockedSection').style.display = 'block';
+        
+        videos.forEach(v => {
+            const id = v.id.videoId; const thumb = v.snippet.thumbnails.medium.url; const title = v.snippet.title;
+            const fullCard = document.createElement('div');
+            fullCard.className = 'card'; fullCard.id = `card-${id}`; fullCard.style.display = 'none';
+            fullCard.dataset.title = title; fullCard.dataset.thumb = thumb; fullCard.dataset.vid = id;
+            fullCard.innerHTML = `<div id="status-${id}" class="status-badge status-pending">ממתין...</div><div class="thumb-wrap"><img src="${thumb}"><div class="play-btn"><span class="material-symbols-rounded" style="font-size: 32px;">play_arrow</span></div></div><div class="card-body"><h3>${title}</h3><div class="card-meta"><div><span class="material-symbols-rounded" style="font-size: 16px;">tv</span> ${v.snippet.channelTitle}</div><div><span class="material-symbols-rounded" style="font-size: 16px;">calendar_today</span> ${formatDate(v.snippet.publishedAt)}</div></div></div>`;
+            
+            document.body.appendChild(fullCard);
+            fullCard.style.position = 'absolute'; fullCard.style.top = '-9999px';
+
+            const miniBox = document.createElement('div');
+            miniBox.className = 'mini-check-box'; miniBox.id = `mini-${id}`;
+            miniBox.innerHTML = `<img src="${thumb}"><div class="timer-overlay" id="timer-${id}">...</div>`;
+            document.getElementById('checkingGrid').appendChild(miniBox);
+        });
+
+        let dbStatusMap = {};
+        if (detectedFilter !== 'Unknown' && detectedFilter !== 'None') {
+            const { data: dbData } = await supabaseClient.from('videos').select('video_id, status').eq('filter_provider', detectedFilter).in('video_id', videos.map(v => v.id.videoId));
+            if (dbData) dbData.forEach(row => dbStatusMap[row.video_id] = row.status);
+        }
+
+        await processWithConcurrency(videos, concurrentChecks, (v) => executeSingleCheck(v, dbStatusMap[v.id.videoId]));
+    }
+
+    async function processWithConcurrency(items, maxConcurrent, asyncFn) {
+        let index = 0;
+        async function worker() {
+            while (index < items.length) {
+                const item = items[index++];
+                await asyncFn(item);
+                await new Promise(r => setTimeout(r, 300));
+            }
+        }
+        const workers = [];
+        for (let i = 0; i < maxConcurrent; i++) workers.push(worker());
+        await Promise.all(workers);
+    }
+
+    async function executeSingleCheck(v, dbStatus) {
+        const videoId = v.id.videoId; const title = v.snippet.title;
+        startTimer(videoId, detectedFilter === 'NetFree' ? 2 : Math.round(dynamicCheckTimeout / 1000));
+
+        if (videoCache[videoId] !== undefined) return finalizeStatus(videoId, videoCache[videoId] ? 'open' : 'blocked', title, false);
+        if (dbStatus === 'open') return finalizeStatus(videoId, 'open', title, false);
+
+        if (detectedFilter === 'NetFree') {
+            try {
+                const res = await fetch(`https://netfree.link/api/video/info?video=${videoId}`);
+                const data = await res.json();
+                if (data.block === false) return finalizeStatus(videoId, 'open', title, true);
+                else if (data.block === true) return finalizeStatus(videoId, 'blocked', title, false);
+            } catch (e) {
+                console.warn(`NetFree API failed for ${videoId}, falling back to deep check.`);
+            }
+        } 
+        
+        await deepPlayerCheck(videoId, title);
+    }
+
+    function startTimer(videoId, seconds) {
+        const timerEl = document.getElementById(`timer-${videoId}`); if (!timerEl) return;
+        timerEl.innerText = seconds + 's';
+        const interval = setInterval(() => {
+            const el = document.getElementById(`timer-${videoId}`);
+            if (!el) { clearInterval(interval); return; }
+            seconds--;
+            if (seconds <= 0) { el.innerHTML = '<span class="material-symbols-rounded" style="font-size: 16px;">hourglass_bottom</span>'; clearInterval(interval); } else { el.innerText = seconds + 's'; }
+        }, 1000);
+    }
+
+    function deepPlayerCheck(videoId, title) {
+        return new Promise((resolve) => {
+            const miniBox = document.getElementById(`mini-${videoId}`);
+            if (!miniBox) return resolve(); 
+
+            let resolved = false;
+
+            // החזרה ליוטיוב Nocookie לפתרון באג התרסקות הקוד הפנימי של הסינון
+            const iframe = document.createElement('iframe');
+            iframe.width = '100%'; 
+            iframe.height = '100%';
+            iframe.allow = "autoplay";
+            iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&mute=1&enablejsapi=1&playsinline=1`;
+            iframe.style.position = 'absolute';
+            iframe.style.top = '0';
+            iframe.style.left = '0';
+            iframe.style.opacity = '0.01'; 
+            iframe.style.zIndex = '5';
+            iframe.style.pointerEvents = 'none';
+
+            miniBox.appendChild(iframe);
+
+            const messageListener = (e) => {
+                if (resolved) return;
+                try {
+                    const data = JSON.parse(e.data);
+                    
+                    if (data.event === 'infoDelivery' && data.info && data.info.playerState !== undefined) {
+                        const state = data.info.playerState;
+                        if (state === 1 || state === 3) { 
+                            resolved = true;
+                            cleanup(true);
+                        }
+                    }
+                    else if (data.event === 'onError' || data.event === 'error') {
+                        resolved = true;
+                        cleanup(false);
+                    }
+                } catch(err) {}
+            };
+
+            window.addEventListener('message', messageListener);
+
+            const timeout = setTimeout(() => { 
+                if (!resolved) { 
+                    resolved = true; 
+                    cleanup(false); 
+                } 
+            }, dynamicCheckTimeout);
+            
+            function cleanup(isOpen) { 
+                clearTimeout(timeout); 
+                window.removeEventListener('message', messageListener);
+                try { iframe.remove(); } catch(err){} 
+                finalizeStatus(videoId, isOpen ? 'open' : 'blocked', title, isOpen);
+                resolve(); 
+            }
+        });
+    }
+
+    async function saveToUserOpenVideos(id, title, thumb) {
+        let list = JSON.parse(localStorage.getItem('my_opened_videos') || '[]');
+        list = list.filter(v => v.id !== id);
+        list.unshift({ id, title, thumb, date: Date.now() });
+        if (list.length > 200) list = list.slice(0, 200); 
+        localStorage.setItem('my_opened_videos', JSON.stringify(list));
+
+        if (!currentUser) return;
+        try {
+            const { error } = await supabaseClient.from('user_open_videos').upsert([
+                { user_id: currentUser.id, video_id: id, title: title, thumbnail_url: thumb, filter_provider: detectedFilter }
+            ], { onConflict: 'user_id, video_id' });
+        } catch(e) {}
+    }
+
+    function finalizeStatus(videoId, status, title, saveToDB) {
+        if (status === true) status = 'open'; if (status === false) status = 'blocked';
+        videoCache[videoId] = status;
+
+        const miniBox = document.getElementById(`mini-${videoId}`); if (miniBox) miniBox.remove();
+        if (document.getElementById('checkingGrid').children.length === 0) document.getElementById('checkingSidebarWrapper').style.display = 'none';
+
+        const card = document.getElementById(`card-${videoId}`); const tag = document.getElementById(`status-${videoId}`);
+        if (!card || !tag) return;
+        
+        card.style.position = 'relative'; card.style.top = '0'; card.style.display = 'block'; 
+        const thumbUrl = card.dataset.thumb;
+
+        if (status === 'open') {
+            tag.innerText = "פתוח"; tag.className = "status-badge status-open";
+            card.classList.add('clickable'); card.onclick = () => openPlayerModal(videoId, title, thumbUrl);
+            document.getElementById('openGrid').appendChild(card);
+            
+            saveToUserOpenVideos(videoId, title, thumbUrl); 
+            
+            if (saveToDB && detectedFilter !== 'Unknown' && detectedFilter !== 'None') {
+                saveToGlobalIndex(videoId, title);
+            }
+        } else if (status === 'netfree_pending') {
+            tag.innerText = "טרם נבדק"; tag.className = "status-badge status-pending";
+            card.classList.add('clickable'); card.onclick = () => openPlayerModal(videoId, title, thumbUrl);
+            document.getElementById('blockedRow').appendChild(card);
+        } else {
+            // טיפול בלחיצה על הסרטונים החסומים - יפתח ישירות ביוטיוב
+            tag.innerText = "חסום"; tag.className = "status-badge status-blocked";
+            card.classList.add('clickable');
+            card.title = "לחץ לפתיחה ישירה ביוטיוב (לשונית חדשה)";
+            card.onclick = () => window.open(`https://www.youtube.com/watch?v=${videoId}`, '_blank');
+            document.getElementById('blockedRow').appendChild(card);
+        }
+    }
+
+    async function saveToGlobalIndex(id, title) {
+        try { 
+            await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/videos`, { 
+                method: 'POST', 
+                headers: { 
+                    'apikey': CONFIG.SUPABASE_KEY, 
+                    'Authorization': `Bearer ${CONFIG.SUPABASE_KEY}`, 
+                    'Content-Type': 'application/json', 
+                    'Prefer': 'resolution=merge-duplicates' 
+                }, 
+                body: JSON.stringify({ 
+                    video_id: id, 
+                    title: title, 
+                    status: 'open', 
+                    filter_provider: detectedFilter, 
+                    updated_at: new Date() 
+                }) 
+            }); 
+        } catch (e) {}
+    }
+
+    async function checkNetFreeAdvancedStatus() {
+        if(detectedFilter !== 'NetFree') {
+             return alert("בדיקה זו מיועדת למשתמשי נטפרי בלבד.");
+        }
+        
+        const blockedCards = document.querySelectorAll('#blockedRow .card');
+        if (blockedCards.length === 0) return alert("אין סרטונים באזור החסומים כעת.");
+        const btn = document.getElementById('btnNetFreeDeepCheck'); 
+        btn.innerHTML = "<span class='material-symbols-rounded'>pending</span> בודק..."; 
+        btn.disabled = true;
+
+        for (const card of blockedCards) {
+            const videoId = card.id.replace('card-', ''); const tag = document.getElementById(`status-${videoId}`);
+            try {
+                const res = await fetch(`https://netfree.link/api/video/info?video=${videoId}`);
+                const data = await res.json();
+                if (data.block === true) { tag.innerText = "חסום רשמית"; tag.className = "status-badge status-blocked"; }
+                else if (data.block === false) { tag.innerText = "פתוח בנטפרי"; tag.className = "status-badge status-open"; }
+                else { tag.innerText = "טרם נבדק"; tag.className = "status-badge status-pending"; }
+            } catch (e) { tag.innerText = "שגיאת רשת"; }
+        }
+        btn.innerHTML = "<span class='material-symbols-rounded'>check_circle</span> סיום בדיקה"; 
+        setTimeout(() => { btn.innerHTML = "<span class='material-symbols-rounded'>plagiarism</span> בדיקה מורחבת בנטפרי"; btn.disabled = false; }, 3000);
+    }
+
+    // ================= נגן =================
+    function toggleMiniPlayer() {
+        const modal = document.getElementById('videoModal');
+        const btn = document.getElementById('minimizeBtn');
+        modal.classList.toggle('mini-player-mode');
+        
+        if (modal.classList.contains('mini-player-mode')) {
+            btn.innerHTML = '<span class="material-symbols-rounded">keyboard_arrow_up</span> הגדל';
+        } else {
+            btn.innerHTML = '<span class="material-symbols-rounded">keyboard_arrow_down</span> מזער';
+        }
+    }
+
+    function createRawIframeFallback(container, videoId) {
+        // החזרה לכתובת nocookie פותרת התרסקויות תחת סינון 
+        container.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&enablejsapi=1" width="100%" height="100%" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    }
+
+    async function openPlayerModal(videoId, title, imgUrl) {
+        currentPlayingVideoId = videoId;
+        const modal = document.getElementById('videoModal');
+        modal.classList.add('active');
+        
+        modal.classList.remove('mini-player-mode');
+        
+        const minBtn = document.getElementById('minimizeBtn');
+        if(minBtn) minBtn.innerHTML = '<span class="material-symbols-rounded">keyboard_arrow_down</span> מזער';
+        
+        const extLink = document.getElementById('externalYtLink');
+        if(extLink) extLink.href = `https://www.youtube.com/watch?v=${videoId}`;
+        
+        document.querySelectorAll('.card').forEach(c => c.classList.remove('active-playing'));
+        const playingCard = document.querySelector(`.card[data-vid="${videoId}"]`);
+        if(playingCard) playingCard.classList.add('active-playing');
+        
+        if (ytModalPlayer) {
+            try { ytModalPlayer.destroy(); } catch(e){}
+            ytModalPlayer = null;
+        }
+        
+        const containerWrapper = document.getElementById('playerContainerWrapper');
+        containerWrapper.innerHTML = '<div id="playerContainer"></div>';
+        
+        const isProblematicFilter = ['Etrog', 'Rimon', 'NetSpark', 'KosherSmartphone'].includes(detectedFilter);
+        
+        let playerReadyOrError = false;
+
+        if (!isProblematicFilter && typeof YT !== 'undefined' && YT.Player) {
+            try {
+                ytModalPlayer = new YT.Player('playerContainer', {
+                    height: '100%',
+                    width: '100%',
+                    videoId: videoId,
+                    playerVars: { 'autoplay': 1, 'rel': 0 },
+                    events: {
+                        'onReady': () => { playerReadyOrError = true; },
+                        'onStateChange': (event) => {
+                            playerReadyOrError = true;
+                            onModalPlayerStateChange(event);
+                        },
+                        'onError': (e) => { 
+                            playerReadyOrError = true;
+                            createRawIframeFallback(containerWrapper, videoId); 
+                        }
+                    }
+                });
+
+                // כלב שמירה - אם הנגן של יוטיוב שותק 3.5 שניות (קורה בסינונים שוברים API), קפוץ אוטומטית לנגן העקיף המאובטח
+                setTimeout(() => {
+                    if (!playerReadyOrError) {
+                        try { ytModalPlayer.destroy(); } catch(e){}
+                        createRawIframeFallback(containerWrapper, videoId);
+                    }
+                }, 3500);
+
+            } catch(e) {
+                createRawIframeFallback(containerWrapper, videoId);
+            }
+        } else {
+            createRawIframeFallback(containerWrapper, videoId);
+        }
+
+        if (currentUser) {
+            try { await supabaseClient.from('user_history').insert([{ user_id: currentUser.id, video_id: videoId, title: title, thumbnail_url: imgUrl }]); } catch(err) {}
+        }
+    }
+
+    function onModalPlayerStateChange(event) {
+        if (event.data === YT.PlayerState.ENDED) {
+            playNextVideo();
+        }
+    }
+
+    async function playNextVideo() {
+        let grid = document.getElementById('view-history').style.display === 'block' ? 
+                   document.getElementById('historyGrid') : 
+                   document.getElementById('openGrid');
+                   
+        const cards = Array.from(grid.querySelectorAll('.card'));
+        const currentIndex = cards.findIndex(c => c.dataset.vid === currentPlayingVideoId);
+
+        if (currentIndex !== -1 && currentIndex < cards.length - 1) {
+            const nextCard = cards[currentIndex + 1];
+            openPlayerModal(nextCard.dataset.vid, nextCard.dataset.title, nextCard.dataset.thumb);
+        } else {
+            showToast("רשימת התוצאות הסתיימה. מפעיל סרטון אקראי.");
+            playRandomVideo();
+        }
+    }
+
+    async function playRandomVideo() {
+        if (detectedFilter !== 'Unknown' && detectedFilter !== 'None') {
+            const { data } = await supabaseClient.from('videos').select('*').eq('status', 'open').eq('filter_provider', detectedFilter).limit(50);
+            if (data && data.length > 0) {
+                const rnd = data[Math.floor(Math.random() * data.length)];
+                openPlayerModal(rnd.video_id, rnd.title, `https://i.ytimg.com/vi/${rnd.video_id}/mqdefault.jpg`);
+            } else { showToast("לא נמצאו סרטונים במאגר עבור הסינון שלך."); }
+        } else {
+            let list = JSON.parse(localStorage.getItem('my_opened_videos') || '[]');
+            if (list.length > 0) {
+                 const rnd = list[Math.floor(Math.random() * list.length)];
+                 openPlayerModal(rnd.id, rnd.title, rnd.thumb);
+                 return;
+            }
+            
+            if (!currentUser) return alert("יש להתחבר לחשבון כדי לנגן סרטון אקראי מההיסטוריה, או לחפש סרטונים תחילה.");
+            const { data } = await supabaseClient.from('user_history').select('*').eq('user_id', currentUser.id).limit(50);
+            if (data && data.length > 0) {
+                const rnd = data[Math.floor(Math.random() * data.length)];
+                openPlayerModal(rnd.video_id, rnd.title, rnd.thumbnail_url);
+            } else { showToast("אין מספיק סרטונים בהיסטוריה שלך."); }
+        }
+    }
+
+    function closePlayer() {
+        try {
+            if (ytModalPlayer) { 
+                try { ytModalPlayer.destroy(); } catch(e){} 
+                ytModalPlayer = null; 
+            }
+            
+            const wrapper = document.getElementById('playerContainerWrapper');
+            if (wrapper) wrapper.innerHTML = '<div id="playerContainer"></div>';
+            
+            const modal = document.getElementById('videoModal');
+            if (modal) {
+                modal.classList.remove('active');
+                modal.classList.remove('mini-player-mode');
+            }
+            
+            const minBtn = document.getElementById('minimizeBtn');
+            if (minBtn) minBtn.innerHTML = '<span class="material-symbols-rounded">keyboard_arrow_down</span> מזער';
+            
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('active-playing'));
+        } catch (err) {}
+    }
+
+    // ================= היסטוריה ולשוניות =================
+    async function fetchAndShowOpenedResults() {
+        const grid = document.getElementById('historyGrid');
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 40px;">טוען נתונים...</div>';
+        
+        let displayList = [];
+
+        if (currentUser) {
+            try {
+                const { data, error } = await supabaseClient.from('user_open_videos').select('*').eq('user_id', currentUser.id).order('saved_at', { ascending: false }).limit(100);
+                if (!error && data) {
+                    displayList = data.map(v => ({ id: v.video_id, title: v.title, thumb: v.thumbnail_url, date: v.saved_at }));
+                }
+            } catch(e) {}
+        }
+
+        if (displayList.length === 0) {
+            displayList = JSON.parse(localStorage.getItem('my_opened_videos') || '[]');
+        }
+        
+        if (displayList.length === 0) {
+            grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 40px; color:var(--text-muted); font-size: 16px; font-weight: 600;">טרם נמצאו סרטונים פתוחים בחיפושים שלך.<br>התחל לחפש וכל תוצאה פתוחה תישמר כאן אוטומטית (ובענן אם אתה מחובר).</div>';
+            return;
+        }
+        
+        grid.innerHTML = '';
+        displayList.forEach(v => {
+            const dateStr = new Date(v.date).toLocaleDateString('he-IL', { day: 'numeric', month: 'short', hour: '2-digit', minute:'2-digit' });
+            const card = document.createElement('div');
+            card.className = 'card clickable'; card.dataset.vid = v.id; card.dataset.title = v.title; card.dataset.thumb = v.thumb;
+            card.onclick = () => openPlayerModal(v.id, v.title, v.thumb);
+            card.innerHTML = `
+                <div class="status-badge status-open">${dateStr}</div>
+                <div class="thumb-wrap"><img src="${v.thumb}"><div class="play-btn"><span class="material-symbols-rounded" style="font-size: 32px;">play_arrow</span></div></div>
+                <div class="card-body"><h3>${v.title}</h3></div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    async function fetchAndShowHistory(isLoadMore = false) {
+        if (!currentUser) {
+            document.getElementById('historyGrid').innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 40px; color:var(--text-muted); font-size: 16px; font-weight: 600;">יש להתחבר לחשבון גוגל כדי לראות את היסטוריית הצפייה.</div>';
+            return;
+        }
+        const grid = document.getElementById('historyGrid'); const loadBtn = document.getElementById('loadMoreHistoryBtn');
+
+        if (!isLoadMore) {
+            historyOffset = 0;
+            grid.innerHTML = ''; 
+            loadBtn.style.display = 'none';
+        } else { loadBtn.disabled = true; loadBtn.innerHTML = '<span class="material-symbols-rounded">pending</span> טוען...'; }
+
+        try {
+            const { data, error } = await supabaseClient.from('user_history').select('*').eq('user_id', currentUser.id).order('watched_at', { ascending: false }).range(historyOffset, historyOffset + HISTORY_PAGE_SIZE - 1);
+            if (error) throw error;
+            if (!isLoadMore && data.length === 0) { grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding: 40px; color:var(--text-muted); font-size: 16px; font-weight: 600;">אין היסטוריה.</div>'; loadBtn.style.display = 'none'; return; }
+
+            data.forEach(v => {
+                const card = document.createElement('div'); card.className = 'card clickable'; card.id = `hist-card-${v.video_id}`;
+                card.dataset.title = v.title; card.dataset.thumb = v.thumbnail_url; card.dataset.vid = v.video_id;
+                card.onclick = () => openPlayerModal(v.video_id, v.title, v.thumbnail_url);
+                card.innerHTML = `<div class="status-badge status-history">${new Date(v.watched_at).toLocaleDateString('he-IL', { day: 'numeric', month: 'short', hour: '2-digit', minute:'2-digit' })}</div><div class="thumb-wrap"><img src="${v.thumbnail_url}"><div class="play-btn"><span class="material-symbols-rounded" style="font-size: 32px;">play_arrow</span></div></div><div class="card-body"><h3>${v.title}</h3></div>`;
+                grid.appendChild(card);
+            });
+            historyOffset += data.length; loadBtn.style.display = data.length === HISTORY_PAGE_SIZE ? 'inline-block' : 'none';
+        } catch (err) { alert("שגיאה בטעינת היסטוריה."); } finally { if (isLoadMore) { loadBtn.disabled = false; loadBtn.innerHTML = 'טען היסטוריה ישנה יותר <span class="material-symbols-rounded">history</span>'; } }
+    }
+
+    function setLoading(isLoading, isLoadMore) {
+        const btn = document.getElementById(isLoadMore ? 'loadMoreBtn' : 'searchBtn');
+        const loader = document.getElementById('searchLoader'); const text = document.getElementById('searchText');
+        btn.disabled = isLoading;
+        if (!isLoadMore) { loader.style.display = isLoading ? 'inline-block' : 'none'; text.style.display = isLoading ? 'none' : 'inline-block'; }
+        else { btn.innerHTML = isLoading ? '<span class="material-symbols-rounded">pending</span> טוען...' : 'טען עוד תוצאות <span class="material-symbols-rounded">expand_more</span>'; }
+    }
+</script>
+</body>
+</html>
